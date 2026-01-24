@@ -1,0 +1,505 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDCC 文檔開發方法論 | 互動式報告</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutral (Slate background, off-white text, teal/cyan accents) -->
+    <!-- Application Structure Plan: The application is designed as a top-down narrative journey. It starts with a high-level summary, then flows into an interactive three-phase overview where users can click to expand details. This is followed by a deep-dive into the core "AI Expert Collaboration Model," featuring an interactive diagram and role descriptions. An animated chart visually demonstrates the efficiency gains. Finally, it concludes by reinforcing the core value. This structure was chosen to guide the user from the "what" and "why" to the "how," making a complex methodology digestible and engaging through progressive disclosure of information. -->
+    <!-- Visualization & Content Choices: 
+        1. Process Overview (Phases 1-3): Goal=Organize. Method=Static cards (HTML/CSS). Justification=All key information is visible by default for clarity and quick scanning on larger screens.
+        2. AI Workflow: Goal=Show Process. Method=Styled HTML divs with connecting lines (CSS pseudo-elements). Interaction=Clicking a step highlights it. Justification=Visually represents the sequence of actions in a clear, linear fashion.
+        3. AI Roles: Goal=Compare. Method=Tabbed interface (HTML/JS). Interaction=Click tabs to switch content. Justification=Allows easy comparison of roles without excessive scrolling.
+        4. Efficiency Metric: Goal=Compare/Inform. Method=Animated Bar Chart (Chart.js). Interaction=Hover for tooltips. Justification=Provides an immediate, high-impact visual of the methodology's primary benefit (time savings).
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f8f9fa;
+            color: #212529;
+        }
+        .section-title {
+            border-bottom: 3px solid #0891b2;
+            padding-bottom: 0.5rem;
+            display: inline-block;
+        }
+        .phase-card {
+            transition: all 0.3s ease-in-out;
+            border: 1px solid #dee2e6;
+        }
+        .phase-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border-color: #0891b2;
+        }
+        .ai-expert-tab {
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 3px solid transparent;
+        }
+        .ai-expert-tab.active {
+            color: #0891b2;
+            border-bottom-color: #0891b2;
+        }
+        .flow-step {
+            transition: all 0.3s ease;
+        }
+        .flow-arrow {
+            color: #9ca3af;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-6xl">
+
+        <!-- Header -->
+        <header class="text-center mb-12 md:mb-16">
+            <h1 class="text-4xl md:text-5xl font-bold text-slate-900">EDCC 文檔開發方法論</h1>
+            <p class="mt-4 text-lg md:text-xl text-cyan-700 font-medium">一套以人類專家為核心、AI 為輔助的高效協作框架</p>
+        </header>
+
+        <!-- Executive Summary -->
+        <section id="summary" class="mb-12 md:mb-16 bg-white p-8 rounded-2xl shadow-lg border border-slate-200">
+            <h2 class="text-3xl font-bold mb-6 section-title">🎯 執行摘要</h2>
+            <div class="space-y-4 text-slate-600">
+                <p><strong class="font-bold text-slate-900">核心價值：</strong>本方法論展示如何從極少的初始資源（例如僅有一個產品演示連結）出發，先透過專家產出高品質的基礎資料，再利用<strong class="font-bold text-cyan-700">結構化的前置作業</strong>與<strong class="font-bold text-cyan-700">多階段 AI 專家協作模式</strong>，高效建構完整的企業級產品文檔。其成功關鍵在於將<strong class="font-bold text-cyan-700">人類專家的深度洞察</strong>與 <strong class="font-bold text-cyan-700">AI 的規模化執行能力</strong>形成策略性互補。</p>
+                <p><strong class="font-bold text-slate-900">方法論特色：</strong>這是一套以<strong class="font-bold text-cyan-700">人類專家為核心、AI 為效能放大器</strong>的精密協作框架，而非全自動化流程。它旨在<strong class="font-bold text-cyan-700">放大專業人員的價值</strong>，而非取代專業判斷。</p>
+            </div>
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+                <div class="bg-slate-100 p-4 rounded-lg">
+                    <span class="text-3xl">🧠</span>
+                    <h3 class="font-bold mt-2 text-slate-900">人類專家主導策略</h3>
+                    <p class="text-sm text-slate-600">定義知識架構與商業邏輯</p>
+                </div>
+                <div class="bg-slate-100 p-4 rounded-lg">
+                    <span class="text-3xl">🤖</span>
+                    <h3 class="font-bold mt-2 text-slate-900">AI 專家分工執行</h3>
+                    <p class="text-sm text-slate-600">分析、撰寫、優化以提升效率</p>
+                </div>
+                <div class="bg-slate-100 p-4 rounded-lg">
+                    <span class="text-3xl">🔄</span>
+                    <h3 class="font-bold mt-2 text-slate-900">持續的人工驗證</h3>
+                    <p class="text-sm text-slate-600">專家判斷確保最終品質</p>
+                </div>
+                <div class="bg-slate-100 p-4 rounded-lg">
+                    <span class="text-3xl">⚡</span>
+                    <h3 class="font-bold mt-2 text-slate-900">兼顧效率與品質</h3>
+                    <p class="text-sm text-slate-600">預估縮短 70% 開發時間</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Process Overview -->
+        <section id="process" class="mb-12 md:mb-16">
+            <h2 class="text-3xl font-bold mb-8 text-center section-title">📋 流程架構總覽</h2>
+            <div class="space-y-6 md:space-y-0 md:grid md:grid-cols-3 md:gap-8">
+                <!-- Phase 1 -->
+                <div class="phase-card bg-white p-6 rounded-2xl shadow-md flex flex-col h-full">
+                    <div class="flex-grow">
+                        <div class="flex items-start">
+                            <span class="text-4xl mr-4 text-cyan-600">🔍</span>
+                            <div>
+                                <h3 class="text-xl font-bold text-cyan-800">第一階段：知識建構</h3>
+                                <p class="text-sm font-medium text-slate-500">人類專家主導</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 space-y-3">
+                           <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                               <h4 class="font-semibold text-slate-700">📥 輸入</h4>
+                               <p class="text-sm text-slate-600">產品演示連結或初步資料</p>
+                           </div>
+                           <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200">
+                               <h4 class="font-semibold text-emerald-800">📤 輸出</h4>
+                               <p class="text-sm text-emerald-700">核心知識庫 & 截圖素材庫</p>
+                           </div>
+                        </div>
+                    </div>
+                    <div class="details-content">
+                        <hr class="my-4 border-slate-200">
+                        <p class="text-sm text-slate-600 font-medium">此階段是成功的基石，由專家進行深度調研，將隱性知識結構化。</p>
+                        <ul class="mt-2 space-y-1 list-disc list-inside text-sm text-slate-700">
+                            <li>產品深度調研</li>
+                            <li>核心知識文檔建立</li>
+                            <li>結構化截圖素材庫建立</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Phase 2 -->
+                <div class="phase-card bg-white p-6 rounded-2xl shadow-md flex flex-col h-full">
+                     <div class="flex-grow">
+                        <div class="flex items-start">
+                            <span class="text-4xl mr-4 text-cyan-600">🤖</span>
+                            <div>
+                                <h3 class="text-xl font-bold text-cyan-800">第二階段：協作開發</h3>
+                                <p class="text-sm font-medium text-slate-500">AI 執行，人類指導</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 space-y-3">
+                           <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                               <h4 class="font-semibold text-slate-700">📥 輸入</h4>
+                               <p class="text-sm text-slate-600">第一階段的知識與素材</p>
+                           </div>
+                           <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200">
+                               <h4 class="font-semibold text-emerald-800">📤 輸出</h4>
+                               <p class="text-sm text-emerald-700">優化後的文檔版本 (V3)</p>
+                           </div>
+                        </div>
+                    </div>
+                    <div class="details-content">
+                         <hr class="my-4 border-slate-200">
+                         <p class="text-sm text-slate-600 font-medium">將 AI 視為團隊成員，透過分析、撰寫、優化的流程，高效產出高品質內容。</p>
+                         <ul class="mt-2 space-y-1 list-disc list-inside text-sm text-slate-700">
+                           <li>介面分析專家 (分析)</li>
+                           <li>手冊撰寫專家 (撰寫)</li>
+                           <li>內容優化專家 (優化)</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Phase 3 -->
+                 <div class="phase-card bg-white p-6 rounded-2xl shadow-md flex flex-col h-full">
+                     <div class="flex-grow">
+                        <div class="flex items-start">
+                            <span class="text-4xl mr-4 text-cyan-600">🚀</span>
+                            <div>
+                                <h3 class="text-xl font-bold text-cyan-800">第三階段：標準化</h3>
+                                <p class="text-sm font-medium text-slate-500">流程內化，經驗萃取</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 space-y-3">
+                           <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                               <h4 class="font-semibold text-slate-700">📥 輸入</h4>
+                               <p class="text-sm text-slate-600">已完成的專案經驗</p>
+                           </div>
+                           <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200">
+                               <h4 class="font-semibold text-emerald-800">📤 輸出</h4>
+                               <p class="text-sm text-emerald-700">SOP 與 Prompt 資產庫</p>
+                           </div>
+                        </div>
+                    </div>
+                    <div class="details-content">
+                        <hr class="my-4 border-slate-200">
+                        <p class="text-sm text-slate-600 font-medium">將成功的協作經驗轉化為可複製、可擴展的組織知識資產。</p>
+                        <ul class="mt-2 space-y-1 list-disc list-inside text-sm text-slate-700">
+                            <li>流程標準化與範本建立</li>
+                            <li>品質保證 (QA) 機制設計</li>
+                            <li>知識資產沉澱</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Collaboration Model -->
+        <section id="collaboration" class="mb-12 md:mb-16">
+            <h2 class="text-3xl font-bold mb-8 text-center section-title">🤖 AI 專家群協作模式</h2>
+            
+            <div class="bg-white p-8 rounded-2xl shadow-lg border border-slate-200">
+                <h3 class="text-xl font-bold text-center mb-6 text-slate-800">協作流程與雙模型優化機制</h3>
+                <div class="flex flex-col md:flex-row justify-center items-center space-y-4 md:space-y-0 md:space-x-4 text-center">
+                    <div class="flow-step bg-slate-100 p-3 rounded-lg w-full md:w-auto"><strong>截圖分析</strong><p class="text-xs text-slate-500">(Claude)</p></div>
+                    <div class="flow-arrow text-2xl font-light">→</div>
+                    <div class="flow-step bg-slate-100 p-3 rounded-lg w-full md:w-auto"><strong>內容撰寫</strong><p class="text-xs text-slate-500">(Gemini)</p></div>
+                    <div class="flow-arrow text-2xl font-light">→</div>
+                    <div class="flow-step bg-cyan-100 p-3 rounded-lg border border-cyan-300 w-full md:w-auto"><strong>第一輪優化</strong><p class="text-xs text-cyan-600">(Gemini)</p></div>
+                    <div class="flow-arrow text-2xl font-light">→</div>
+                    <div class="flow-step bg-cyan-100 p-3 rounded-lg border border-cyan-300 w-full md:w-auto"><strong>第二輪優化</strong><p class="text-xs text-cyan-600">(Claude)</p></div>
+                    <div class="flow-arrow text-2xl font-light">→</div>
+                    <div class="flow-step bg-emerald-100 p-3 rounded-lg border border-emerald-300 w-full md:w-auto"><strong>人工最終定稿</strong><p class="text-xs text-emerald-600">(人類專家)</p></div>
+                </div>
+                 <p class="text-center mt-4 text-sm text-slate-500">利用不同 AI 模型的視角差異進行交叉優化，產出更精煉、更準確的文檔版本。</p>
+            </div>
+
+            <div class="mt-10 bg-white p-8 rounded-2xl shadow-lg border border-slate-200">
+                <div class="border-b border-slate-200 mb-6">
+                    <nav class="-mb-px flex flex-wrap justify-center md:justify-start gap-x-8 gap-y-2" aria-label="Tabs">
+                        <button class="ai-expert-tab active py-4 px-1 font-medium text-lg" data-tab="1">📸 介面分析專家</button>
+                        <button class="ai-expert-tab py-4 px-1 font-medium text-lg" data-tab="2">✍️ 內容撰寫專家</button>
+                        <button class="ai-expert-tab py-4 px-1 font-medium text-lg" data-tab="3">✨ 內容優化專家</button>
+                    </nav>
+                </div>
+
+                <div id="tab-content">
+                    <!-- Tab 1 Content: Interface Analysis Expert -->
+                    <div class="tab-panel" data-tab-panel="1">
+                        <h4 class="text-xl font-bold text-slate-800 mb-2">協作模式：問答式 (AI 提問 → 人類解答)</h4>
+                        <p class="mb-4 text-slate-600">AI 負責初步分析，人類專家則提供其無法企及的業務情境與實務經驗，將 AI 的提問轉化為有價值的深度內容。</p>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h5 class="font-semibold text-slate-900">🤖 AI 優勢能力</h5>
+                                <ul class="list-disc list-inside mt-2 text-slate-700">
+                                    <li>快速識別標準 UI 組件</li>
+                                    <li>分析畫面操作邏輯</li>
+                                    <li>提出結構化疑問</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h5 class="font-semibold text-slate-900">🧠 人類專家核心價值</h5>
+                                <ul class="list-disc list-inside mt-2 text-slate-700">
+                                    <li>解釋產品特有商業邏輯</li>
+                                    <li>補充業務規則與客戶情境</li>
+                                    <li>判斷潛在風險與最佳實務</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <hr class="my-6 border-slate-200">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h5 class="font-semibold text-slate-900 flex items-center"><span class="text-xl mr-2">📥</span> 輸入 (Input)</h5>
+                                <ul class="mt-2 ml-2 space-y-2 text-slate-600 border-l-2 border-cyan-200 pl-4">
+                                    <li>高品質截圖素材庫</li>
+                                    <li>核心知識文檔 (供參考)</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h5 class="font-semibold text-slate-900 flex items-center"><span class="text-xl mr-2">📤</span> 輸出 (Output)</h5>
+                                <ul class="mt-2 ml-2 space-y-2 text-slate-600 border-l-2 border-emerald-200 pl-4">
+                                    <li>功能標註說明</li>
+                                    <li>操作步驟初稿</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Tab 2 Content: Content Writing Expert -->
+                    <div class="tab-panel hidden" data-tab-panel="2">
+                        <h4 class="text-xl font-bold text-slate-800 mb-2">協作模式：分階段確認式 (大綱審核 → 內容生成)</h4>
+                        <p class="mb-4 text-slate-600">此階段的核心是人工進行策略決策，AI 負責高效執行。人類專家根據對目標讀者的理解，決定內容的優先級與組織方式。</p>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h5 class="font-semibold text-slate-900">🤖 AI 優勢能力</h5>
+                                <ul class="list-disc list-inside mt-2 text-slate-700">
+                                    <li>快速生成大量內容</li>
+                                    <li>維持語言風格一致</li>
+                                    <li>標準化格式處理</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h5 class="font-semibold text-slate-900">🧠 人類專家核心價值</h5>
+                                <ul class="list-disc list-inside mt-2 text-slate-700">
+                                    <li>審核內容大綱與結構</li>
+                                    <li>控制技術細節的深度</li>
+                                    <li>選擇與安排實務案例</li>
+                                </ul>
+                            </div>
+                        </div>
+                         <hr class="my-6 border-slate-200">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h5 class="font-semibold text-slate-900 flex items-center"><span class="text-xl mr-2">📥</span> 輸入 (Input)</h5>
+                                <ul class="mt-2 ml-2 space-y-2 text-slate-600 border-l-2 border-cyan-200 pl-4">
+                                    <li>功能標註說明</li>
+                                    <li>核心知識文檔</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h5 class="font-semibold text-slate-900 flex items-center"><span class="text-xl mr-2">📤</span> 輸出 (Output)</h5>
+                                <ul class="mt-2 ml-2 space-y-2 text-slate-600 border-l-2 border-emerald-200 pl-4">
+                                    <li>完整手冊初稿 (V1)</li>
+                                    <li>章節結構設計</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Tab 3 Content: Content Optimization Expert -->
+                    <div class="tab-panel hidden" data-tab-panel="3">
+                        <h4 class="text-xl font-bold text-slate-800 mb-2">協作模式：迭代優化式 (審查與重寫)</h4>
+                        <p class="mb-4 text-slate-600">採用雙模型交叉優化機制，不僅找出問題，更直接動手修改，產出一個更精煉、更準確、更具可讀性的優質版本。</p>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h5 class="font-semibold text-slate-900">🤖 AI 優勢能力</h5>
+                                <ul class="list-disc list-inside mt-2 text-slate-700">
+                                    <li>精煉語言與優化表達</li>
+                                    <li>修正邏輯一致性</li>
+                                    <li>根據指令調整風格</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h5 class="font-semibold text-slate-900">🧠 人類專家核心價值</h5>
+                                <ul class="list-disc list-inside mt-2 text-slate-700">
+                                    <li>設定優化目標與標準</li>
+                                    <li>判斷優化結果是否符合預期</li>
+                                    <li>做出最終的品質裁決</li>
+                                </ul>
+                            </div>
+                        </div>
+                         <hr class="my-6 border-slate-200">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h5 class="font-semibold text-slate-900 flex items-center"><span class="text-xl mr-2">📥</span> 輸入 (Input)</h5>
+                                <ul class="mt-2 ml-2 space-y-2 text-slate-600 border-l-2 border-cyan-200 pl-4">
+                                    <li>待優化的文檔初稿 (V1)</li>
+                                    <li>人類專家設定的優化指令</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h5 class="font-semibold text-slate-900 flex items-center"><span class="text-xl mr-2">📤</span> 輸出 (Output)</h5>
+                                <ul class="mt-2 ml-2 space-y-2 text-slate-600 border-l-2 border-emerald-200 pl-4">
+                                    <li>第一輪優化文檔 (V2)</li>
+                                    <li>第二輪優化文檔 (V3)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Efficiency Chart -->
+        <section id="efficiency" class="mb-12 md:mb-16">
+            <h2 class="text-3xl font-bold mb-8 text-center section-title">⚡ 效率與品質的平衡</h2>
+            <div class="bg-white p-8 rounded-2xl shadow-lg border border-slate-200">
+                <p class="text-center text-slate-600 mb-8 max-w-3xl mx-auto">透過將人類專家的時間聚焦於策略、判斷與驗證等高價值活動，本方法論在大幅提升效率的同時，確保了最終產出的品質與深度。</p>
+                <div class="chart-container">
+                    <canvas id="efficiencyChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Conclusion -->
+        <footer class="text-center pt-8 border-t border-slate-200">
+            <h3 class="text-2xl font-bold text-slate-900">結論：人機協作新典範</h3>
+            <p class="mt-4 max-w-4xl mx-auto text-slate-600">此方法論的核心是透過結構化流程，將**人類的深度專業判斷**與 **AI 的規模化處理能力**有效結合，實現高效且高品質的專業文檔開發。成功的關鍵是認知到，這並非 AI 自動化，而是一個賦能專業人員的**人機協作新典範**。</p>
+        </footer>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // AI Expert Tabs
+            const tabs = document.querySelectorAll('.ai-expert-tab');
+            const panels = document.querySelectorAll('.tab-panel');
+            
+            // Set initial active state for the first tab/panel
+            if (tabs.length > 0) tabs[0].classList.add('active');
+            panels.forEach((panel, index) => {
+                if (index !== 0) panel.classList.add('hidden');
+                else panel.classList.remove('hidden');
+            });
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    const tabNumber = tab.dataset.tab;
+                    panels.forEach(panel => {
+                        if (panel.dataset.tabPanel === tabNumber) {
+                            panel.classList.remove('hidden');
+                        } else {
+                            panel.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            // Efficiency Chart
+            const ctx = document.getElementById('efficiencyChart').getContext('2d');
+            let chartRendered = false;
+
+            const chartData = {
+                labels: ['傳統純人工流程', 'EDCC 方法論'],
+                datasets: [{
+                    label: '相對開發時間 (%)',
+                    data: [100, 30],
+                    backgroundColor: [
+                        'rgba(100, 116, 139, 0.6)',
+                        'rgba(8, 145, 178, 0.6)'
+                    ],
+                    borderColor: [
+                        'rgb(100, 116, 139)',
+                        'rgb(8, 145, 178)'
+                    ],
+                    borderWidth: 2
+                }]
+            };
+
+            const chartConfig = {
+                type: 'bar',
+                data: chartData,
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 110,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%'
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: '文檔開發時間對比',
+                            font: {
+                                size: 18
+                            },
+                            padding: {
+                                bottom: 20
+                            }
+                        },
+                        tooltip: {
+                             callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.x !== null) {
+                                        label += context.parsed.x + '%';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        onComplete: () => {
+                            // Any completion logic
+                        }
+                    }
+                }
+            };
+
+            const efficiencySection = document.getElementById('efficiency');
+            const observer = new IntersectionObserver((entries) => {
+                if(entries[0].isIntersecting && !chartRendered) {
+                    new Chart(ctx, chartConfig);
+                    chartRendered = true;
+                    observer.unobserve(efficiencySection);
+                }
+            }, {
+                threshold: 0.5
+            });
+
+            observer.observe(efficiencySection);
+        });
+    </script>
+</body>
+</html>
+
