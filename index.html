@@ -20,40 +20,173 @@
     -->
     <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
     <style>
+        * {
+            scroll-behavior: smooth;
+        }
+
         body {
             font-family: 'Noto Sans TC', sans-serif;
-            background-color: #f8f9fa;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
             color: #212529;
+            position: relative;
         }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            z-index: -1;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .animate-on-scroll {
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
         .section-title {
-            border-bottom: 3px solid #0891b2;
+            border-bottom: 4px solid transparent;
+            background: linear-gradient(90deg, #0891b2, #06b6d4);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
             padding-bottom: 0.5rem;
             display: inline-block;
+            position: relative;
         }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #0891b2, #06b6d4);
+            border-radius: 2px;
+        }
+
         .phase-card {
-            transition: all 0.3s ease-in-out;
-            border: 1px solid #dee2e6;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+            background: linear-gradient(white, white) padding-box,
+                        linear-gradient(135deg, #0891b2, #06b6d4) border-box;
+            position: relative;
+            overflow: hidden;
         }
+
+        .phase-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(8, 145, 178, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .phase-card:hover::before {
+            left: 100%;
+        }
+
         .phase-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px -10px rgba(8, 145, 178, 0.3);
             border-color: #0891b2;
         }
+
         .ai-expert-tab {
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             border-bottom: 3px solid transparent;
+            position: relative;
         }
+
+        .ai-expert-tab::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #0891b2, #06b6d4);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .ai-expert-tab:hover {
+            color: #0891b2;
+            transform: translateY(-2px);
+        }
+
         .ai-expert-tab.active {
             color: #0891b2;
-            border-bottom-color: #0891b2;
         }
+
+        .ai-expert-tab.active::before {
+            width: 100%;
+        }
+
         .flow-step {
-            transition: all 0.3s ease;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
         }
+
+        .flow-step:hover {
+            transform: scale(1.08);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
         .flow-arrow {
             color: #9ca3af;
+            transition: all 0.3s ease;
         }
+
+        .flow-step:hover + .flow-arrow {
+            color: #0891b2;
+            transform: scale(1.2);
+        }
+
         .chart-container {
             position: relative;
             width: 100%;
@@ -62,6 +195,33 @@
             margin-right: auto;
             height: 350px;
             max-height: 400px;
+        }
+
+        header {
+            animation: fadeIn 1s ease-out;
+        }
+
+        .summary-card {
+            animation: scaleIn 0.8s ease-out 0.2s backwards;
+        }
+
+        .feature-box {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+        }
+
+        .feature-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(8, 145, 178, 0.15);
+            background: linear-gradient(135deg, #ffffff, #f1f5f9);
+        }
+
+        .tab-panel {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        section {
+            animation: fadeInUp 0.8s ease-out;
         }
     </style>
 </head>
@@ -76,30 +236,30 @@
         </header>
 
         <!-- Executive Summary -->
-        <section id="summary" class="mb-12 md:mb-16 bg-white p-8 rounded-2xl shadow-lg border border-slate-200">
+        <section id="summary" class="mb-12 md:mb-16 bg-white p-8 rounded-2xl shadow-lg border border-slate-200 summary-card">
             <h2 class="text-3xl font-bold mb-6 section-title">🎯 執行摘要</h2>
             <div class="space-y-4 text-slate-600">
                 <p><strong class="font-bold text-slate-900">核心價值：</strong>本方法論展示如何從極少的初始資源（例如僅有一個產品演示連結）出發，先透過專家產出高品質的基礎資料，再利用<strong class="font-bold text-cyan-700">結構化的前置作業</strong>與<strong class="font-bold text-cyan-700">多階段 AI 專家協作模式</strong>，高效建構完整的企業級產品文檔。其成功關鍵在於將<strong class="font-bold text-cyan-700">人類專家的深度洞察</strong>與 <strong class="font-bold text-cyan-700">AI 的規模化執行能力</strong>形成策略性互補。</p>
                 <p><strong class="font-bold text-slate-900">方法論特色：</strong>這是一套以<strong class="font-bold text-cyan-700">人類專家為核心、AI 為效能放大器</strong>的精密協作框架，而非全自動化流程。它旨在<strong class="font-bold text-cyan-700">放大專業人員的價值</strong>，而非取代專業判斷。</p>
             </div>
             <div class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
-                <div class="bg-slate-100 p-4 rounded-lg">
-                    <span class="text-3xl">🧠</span>
+                <div class="feature-box p-5 rounded-xl shadow-md">
+                    <span class="text-4xl">🧠</span>
                     <h3 class="font-bold mt-2 text-slate-900">人類專家主導策略</h3>
                     <p class="text-sm text-slate-600">定義知識架構與商業邏輯</p>
                 </div>
-                <div class="bg-slate-100 p-4 rounded-lg">
-                    <span class="text-3xl">🤖</span>
+                <div class="feature-box p-5 rounded-xl shadow-md">
+                    <span class="text-4xl">🤖</span>
                     <h3 class="font-bold mt-2 text-slate-900">AI 專家分工執行</h3>
                     <p class="text-sm text-slate-600">分析、撰寫、優化以提升效率</p>
                 </div>
-                <div class="bg-slate-100 p-4 rounded-lg">
-                    <span class="text-3xl">🔄</span>
+                <div class="feature-box p-5 rounded-xl shadow-md">
+                    <span class="text-4xl">🔄</span>
                     <h3 class="font-bold mt-2 text-slate-900">持續的人工驗證</h3>
                     <p class="text-sm text-slate-600">專家判斷確保最終品質</p>
                 </div>
-                <div class="bg-slate-100 p-4 rounded-lg">
-                    <span class="text-3xl">⚡</span>
+                <div class="feature-box p-5 rounded-xl shadow-md">
+                    <span class="text-4xl">⚡</span>
                     <h3 class="font-bold mt-2 text-slate-900">兼顧效率與品質</h3>
                     <p class="text-sm text-slate-600">預估縮短 70% 開發時間</p>
                 </div>
@@ -383,10 +543,63 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            // Smooth scroll for internal links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+
+            // Scroll animation observer
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const scrollObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            // Observe sections for scroll animations
+            document.querySelectorAll('section').forEach(section => {
+                section.style.opacity = '0';
+                section.style.transform = 'translateY(30px)';
+                section.style.transition = 'all 0.8s ease-out';
+                scrollObserver.observe(section);
+            });
+
+            // Phase cards stagger animation
+            const phaseCards = document.querySelectorAll('.phase-card');
+            phaseCards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                card.style.transition = `all 0.6s ease-out ${index * 0.15}s`;
+
+                const cardObserver = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.style.opacity = '1';
+                            entry.target.style.transform = 'translateY(0)';
+                        }
+                    });
+                }, observerOptions);
+
+                cardObserver.observe(card);
+            });
+
             // AI Expert Tabs
             const tabs = document.querySelectorAll('.ai-expert-tab');
             const panels = document.querySelectorAll('.tab-panel');
-            
+
             // Set initial active state for the first tab/panel
             if (tabs.length > 0) tabs[0].classList.add('active');
             panels.forEach((panel, index) => {
